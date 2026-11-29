@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerMate AI | Student Career Assistant</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f6fb;color:#20283a;line-height:1.6}
+header{background:#172554;color:white;padding:24px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{font-size:25px}
+header p{color:#c7d2fe;font-size:13px}
+.hero{padding:55px 7%;background:linear-gradient(120deg,#dbeafe,#eef2ff)}
+.hero h2{font-size:34px;color:#172554;margin-bottom:10px}
+.hero p{max-width:650px;color:#475569}
+.container{max-width:1100px;margin:30px auto;padding:0 18px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}
+.tabs button{border:0;padding:12px 17px;border-radius:9px;background:white;color:#334155;cursor:pointer;font-weight:bold}
+.tabs button.active,.primary{background:#2563eb;color:white}
+.panel{display:none;background:white;padding:25px;border-radius:14px;box-shadow:0 5px 22px #17255412}
+.panel.active{display:block}
+h3{color:#172554;margin-bottom:14px}
+label{display:block;font-weight:bold;font-size:14px;margin:13px 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}
+textarea{min-height:85px;resize:vertical}
+.primary{border:0;padding:12px 19px;border-radius:8px;margin-top:17px;cursor:pointer;font-weight:bold}
+.result{background:#eff6ff;border-left:4px solid #2563eb;padding:17px;border-radius:8px;margin-top:18px;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.small{color:#64748b;font-size:13px}
+footer{text-align:center;padding:30px;color:#64748b;font-size:13px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero h2{font-size:27px}header{padding:20px}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h1>CareerMate AI</h1>
+  <p>Your Resume & Career Assistant</p>
+ </div>
+ <span>STUDENT CAREER SUPPORT</span>
+</header>
+
+<section class="hero">
+ <h2>Build your future with confidence.</h2>
+ <p>A student-friendly platform to create resumes, explore career opportunities, understand skill gaps and prepare for interviews — all in one place.</p>
+</section>
+
+<main class="container">
+ <div class="tabs">
+  <button class="active" onclick="showTab('resume',this)">Resume Builder</button>
+  <button onclick="showTab('career',this)">Career Suggestions</button>
+  <button onclick="showTab('skills',this)">Skill Gap Analysis</button>
+  <button onclick="showTab('interview',this)">Interview Practice</button>
+ </div>
+
+ <section class="panel active" id="resume">
+  <h3>Build your student resume</h3>
+  <p class="small">Enter your details to create a simple resume preview.</p>
+  <div class="grid">
+   <div><label>Full Name</label><input id="name" placeholder="Enter your name"></div>
+   <div><label>Email</label><input id="email" type="email" placeholder="your@email.com"></div>
+   <div><label>Course / Education</label><input id="education" placeholder="e.g. B.Com"></div>
+   <div><label>Career Interest</label><input id="interest" placeholder="e.g. Marketing"></div>
+  </div>
+  <label>Skills</label><textarea id="resumeSkills" placeholder="e.g. Communication, Excel, teamwork"></textarea>
+  <label>About Me</label><textarea id="about" placeholder="Write a short introduction about yourself"></textarea>
+  <button class="primary" onclick="makeResume()">Generate Resume Preview</button>
+  <div id="resumeResult"></div>
+ </section>
+
+ <section class="panel" id="career">
+  <h3>Discover possible career paths</h3>
+  <p class="small">Choose an area that interests you to explore related career options.</p>
+  <label>Select your interest</label>
+  <select id="careerInterest">
+   <option value="">Choose an interest</option>
+   <option value="business">Business and Management</option>
+   <option value="marketing">Marketing and Creativity</option>
+   <option value="technology">Technology and AI</option>
+   <option value="people">People and Communication</option>
+   <option value="finance">Accounting and Finance</option>
+  </select>
+  <button class="primary" onclick="suggestCareer()">Explore Careers</button>
+  <div id="careerResult"></div>
+ </section>
+
+ <section class="panel" id="skills">
+  <h3>Understand your skill gaps</h3>
+  <p class="small">Select a career area and compare your current skills with commonly useful skills.</p>
+  <label>Career area</label>
+  <select id="skillCareer">
+   <option value="">Choose a career</option>
+   <option value="marketing">Marketing</option>
+   <option value="business">Business Management</option>
+   <option value="technology">Technology</option>
+   <option value="finance">Finance</option>
+  </select>
+  <label>Skills you already have</label>
+  <textarea id="knownSkills" placeholder="Enter skills separated by commas"></textarea>
+  <button class="primary" onclick="analyseSkills()">Analyse My Skills</button>
+  <div id="skillResult"></div>
+ </section>
+
+ <section class="panel" id="interview">
+  <h3>Interview preparation</h3>
+  <p class="small">Choose a topic and practise answering common interview questions.</p>
+  <label>Interview category</label>
+  <select id="interviewType">
+   <option value="general">General fresher interview</option>
+   <option value="marketing">Marketing interview</option>
+   <option value="business">Business interview</option>
+   <option value="finance">Finance interview</option>
+  </select>
+  <button class="primary" onclick="getQuestion()">Show a Practice Question</button>
+  <div id="questionResult" class="result">Your practice question will appear here.</div>
+ </section>
+</main>
+
+<footer>
+ CareerMate AI | AI-Powered Resume and Career Assistant for Students<br>
+ <span>Student project prototype</span>
+</footer>
+
+<script>
+function showTab(id,button){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ button.classList.add('active');
+}
+function makeResume(){
+ const name=document.getElementById('name').value.trim();
+ const email=document.getElementById('email').value.trim();
+ const education=document.getElementById('education').value.trim();
+ const interest=document.getElementById('interest').value.trim();
+ const skills=document.getElementById('resumeSkills').value.trim();
+ const about=document.getElementById('about').value.trim();
+ if(!name||!email||!education){alert('Please enter your name, email and education.');return}
+ const resume=`${name.toUpperCase()}\n${email}\n\nCAREER INTEREST\n${interest||'To be decided'}\n\nPROFILE\n${about||'Motivated student interested in learning and professional growth.'}\n\nEDUCATION\n${education}\n\nSKILLS\n${skills||'Add your skills here'}`;
+ document.getElementById('resumeResult').innerHTML='<div class="result" id="resumeText"></div><button class="primary" onclick="downloadResume()">Download Resume as Text</button>';
+ document.getElementById('resumeText').textContent=resume;
+}
+function downloadResume(){
+ const text=document.getElementById('resumeText').textContent;
+ const blob=new Blob([text],{type:'text/plain'});
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(blob);link.download='My_Resume.txt';link.click();
+ URL.revokeObjectURL(link.href);
+}
+const careers={
+ business:['Business Development Executive','Operations Coordinator','Project Assistant'],
+ marketing:['Digital Marketing Executive','Brand Assistant','Content Marketing Associate'],
+ technology:['AI Tools Specialist','Business Analyst Trainee','Technology Support Associate'],
+ people:['Human Resources Assistant','Recruitment Coordinator','Customer Success Associate'],
+ finance:['Accounts Assistant','Tax Assistant','Financial Operations Associate']
+};
+function suggestCareer(){
+ const choice=document.getElementById('careerInterest').value;
+ if(!choice){alert('Please select an interest.');return}
+ document.getElementById('careerResult').innerHTML='<div class="result"><b>Career options to explore</b><br>'+careers[choice].map(x=>'• '+x).join('<br>')+'<br><br><b>Tip:</b> Research each role, its responsibilities and required skills before choosing a career.</div>';
+}
+const required={
+ marketing:['Communication','Creativity','Digital marketing','Content writing','Analytics'],
+ business:['Communication','Problem solving','Leadership','Excel','Project management'],
+ technology:['Digital literacy','Problem solving','AI tools','Data analysis','Basic technology knowledge'],
+ finance:['Accounting','Excel','Attention to detail','Financial reporting','Communication']
+};
+function analyseSkills(){
+ const role=document.getElementById('skillCareer').value;
+ const known=document.getElementById('knownSkills').value.toLowerCase().split(',').map(x=>x.trim());
+ if(!role){alert('Please select a career area.');return}
+ const list=required[role];
+ const have=list.filter(s=>known.some(k=>k&& (s.toLowerCase().includes(k)||k.includes(s.toLowerCase()))));
+ const gaps=list.filter(s=>!have.includes(s));
+ document.getElementById('skillResult').innerHTML='<div class="result"><b>Skills you may already have</b><br>'+(have.length?have.join(', '):'No matching skills entered')+'<br><br><b>Skills to consider improving</b><br>'+gaps.join(', ')+'<br><br><b>Suggestion:</b> Choose one skill at a time and practise it through small projects or courses.</div>';
+}
+const questions={
+ general:['Tell me about yourself.','What are your strengths?','Why should we select you as a fresher?','What are your career goals?'],
+ marketing:['How would you promote a new product?','What makes a marketing campaign successful?','How do you understand a target audience?'],
+ business:['What does teamwork mean to you?','How would you solve a workplace problem?','Why are planning and organisation important?'],
+ finance:['Why is accuracy important in accounting?','What is the purpose of a balance sheet?','Which spreadsheet skills are useful in finance?']
+};
+let questionIndex=0;
+function getQuestion(){
+ const type=document.getElementById('interviewType').value;
+ const list=questions[type];
+ document.getElementById('questionResult').textContent=list[questionIndex%list.length];
+ questionIndex++;
+}
+</script>
+</body>
+</html>
